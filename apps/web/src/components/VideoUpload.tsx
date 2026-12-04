@@ -150,6 +150,27 @@ export function VideoUpload({ mission, onChange }: { mission: Mission; onChange:
     );
   }
 
+  if (video?.status === 'uploading' && video.progress?.phase === 'receiving_frames') {
+    const p = video.progress;
+    const count = p.completed ?? 0;
+    const label = p.total
+      ? `Receiving drone frames (${count} / ${p.total})`
+      : `Receiving drone frames (${count} received)`;
+    return (
+      <div className="flex flex-col gap-4" data-testid="drone-ingest-progress">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Tag tone="mint">Drone uplink live</Tag>
+          <span className="font-mono text-xs text-slate">{formatBytes(video.received_bytes)}</span>
+        </div>
+        <Progress label={label} value={count} max={p.total ?? undefined} />
+        <p className="text-sm text-slate">
+          Streaming JPEG frames directly from the remote drone uplink. Reconstruction will start
+          automatically when transmission finishes.
+        </p>
+      </div>
+    );
+  }
+
   if (video?.status === 'validating') {
     const p = video.progress;
     return (

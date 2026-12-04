@@ -23,7 +23,7 @@ export function App() {
   const missions = useMissions(session.state === 'signed-in');
   const readyVideo = missions.selected?.video?.status === 'ready' ? missions.selected.video : null;
   const signedInMission = session.state === 'signed-in' ? (missions.selected?.id ?? null) : null;
-  const job = useJob(signedInMission);
+  const job = useJob(signedInMission, readyVideo !== null);
   const preflight = usePreflight(readyVideo?.id ?? null);
   const setLayers = useViewerStore((s) => s.setLayers);
   const cloud = displayCloud(job.job);

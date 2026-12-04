@@ -10,7 +10,8 @@ export default defineConfig({
   // re-optimizes and reloads the page the first time the viewer chunk is requested.
   optimizeDeps: { include: ['three', '@react-three/fiber', '@react-three/drei'] },
   server: {
-    host: '127.0.0.1',
+    host: '0.0.0.0',
+    allowedHosts: true,
     port: 5173,
     strictPort: true,
     proxy: {

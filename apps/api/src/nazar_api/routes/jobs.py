@@ -21,6 +21,7 @@ from nazar_api.jobs import (
     snapshot,
 )
 from nazar_api.models import ArtifactRecord, AssetRecord, JobRecord, MissionRecord, User
+from nazar_api.routes.ingest import INGEST_STORED_NAME, stage_ingested_frames
 from nazar_api.routes.missions import _owned_mission
 from nazar_api.security import SESSION_COOKIE, user_for_token
 from nazar_api.settings import Settings
@@ -126,7 +127,11 @@ def _sample_frames(
     db: Session, settings: Settings, job: JobRecord, video: AssetRecord, body: JobCreate
 ) -> None:
     folder = asset_dir(settings, video.mission_id, video.id)
-    report_file = folder / PREFLIGHT_DIR / "preflight.json"
+    preflight_dir = folder / PREFLIGHT_DIR
+    if video.stored_name == INGEST_STORED_NAME and (preflight_dir / "preflight.json").is_file():
+        stage_ingested_frames(settings, preflight_dir, job, body.compute, body.fps)
+        return
+    report_file = preflight_dir / "preflight.json"
     cap = MAX_FRAMES[body.compute]
     try:
         report = PreflightReport.model_validate_json(report_file.read_text(encoding="utf-8"))

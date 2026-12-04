@@ -20,7 +20,7 @@ from nazar_api.migrate import upgrade_to_head
 from nazar_api.models import User
 from nazar_api.processing import AssetProcessor
 from nazar_api.readiness import check_readiness
-from nazar_api.routes import auth, jobs, missions, worker
+from nazar_api.routes import auth, ingest, jobs, missions, worker
 from nazar_api.security import CSRF_HEADER, LoginThrottle, hash_password
 from nazar_api.settings import Settings, get_settings
 from nazar_contracts import HealthResponse, ReadinessResponse
@@ -130,6 +130,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(auth.router)
     app.include_router(missions.router)
+    app.include_router(ingest.router)
     app.include_router(jobs.router)
     app.include_router(worker.router)
 

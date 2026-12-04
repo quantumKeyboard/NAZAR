@@ -9,7 +9,7 @@ import { jobs as api } from './jobs';
  * The mission's latest job, kept current by the live event stream. The REST snapshot is the
  * starting point; events are applied strictly in `seq` order and a gap triggers a reload.
  */
-export function useJob(missionId: string | null) {
+export function useJob(missionId: string | null, expectJob = false) {
   const [job, setJobState] = useState<Job | null>(null);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [stream, setStream] = useState<StreamState>('closed');
@@ -41,6 +41,26 @@ export function useJob(missionId: string | null) {
 
   const jobId = job?.id ?? null;
   const active = job !== null && !isTerminal(job);
+
+  useEffect(() => {
+    if (!missionId || !expectJob || job !== null || loadedFor !== missionId) return;
+    const poll = () => {
+      api
+        .list(missionId)
+        .then((rows) => {
+          if (rows[0]) {
+            setJob(rows[0]);
+            setLoadedFor(missionId);
+            setError(null);
+          }
+        })
+        .catch(() => undefined);
+    };
+    const timer = setInterval(poll, 1500);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [missionId, expectJob, job, loadedFor, setJob]);
 
   useEffect(() => {
     if (!jobId || !active) return;

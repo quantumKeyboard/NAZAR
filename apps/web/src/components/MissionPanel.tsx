@@ -112,7 +112,10 @@ export function MissionPanel({
         </h2>
         {selected?.video ? (
           <Tag tone={selected.video.status === 'ready' ? 'mint' : 'mist'}>
-            {STATUS_TAG[selected.video.status] ?? selected.video.status}
+            {selected.video.status === 'uploading' &&
+            selected.video.progress?.phase === 'receiving_frames'
+              ? 'Receiving frames'
+              : (STATUS_TAG[selected.video.status] ?? selected.video.status)}
           </Tag>
         ) : (
           <Tag tone="mist">{selected ? 'No video' : 'Empty'}</Tag>

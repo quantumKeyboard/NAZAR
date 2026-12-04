@@ -6,6 +6,7 @@ import { Button } from './ui';
 const NAV = [
   { label: 'Missions', href: '#missions', enabled: true },
   { label: 'Viewer', href: '#viewer', enabled: true },
+  { label: 'Drone uplink', href: '/drone', enabled: true },
   { label: 'Reports', href: '#reports', enabled: false },
 ];
 
